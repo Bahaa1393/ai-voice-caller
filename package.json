@@ -1,0 +1,21 @@
+{
+  "name": "ai-voice-caller",
+  "version": "1.0.0",
+  "description": "Twilio Voice Media Streams bridge to OpenAI Realtime API for Arabic phone calls",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@fastify/formbody": "^8.0.2",
+    "@fastify/websocket": "^11.0.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.0",
+    "ws": "^8.18.0"
+  }
+}

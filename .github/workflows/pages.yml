@@ -1,0 +1,64 @@
+name: Deploy Call Screen to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build static call screen for GitHub Pages subpath
+        run: |
+          mkdir -p _site
+          cp public/manifest.json public/sw.js public/icon.svg public/icon-192.png public/icon-512.png public/apple-touch-icon.png _site/
+          cp public/call.html _site/index.html
+          sed -i \
+            -e 's|href="/manifest.json"|href="./manifest.json"|g' \
+            -e 's|href="/icon.svg"|href="./icon.svg"|g' \
+            -e 's|href="/icon-192.png"|href="./icon-192.png"|g' \
+            -e 's|href="/apple-touch-icon.png"|href="./apple-touch-icon.png"|g' \
+            -e "s|register('/sw.js')|register('./sw.js')|g" \
+            _site/index.html
+          sed -i \
+            -e 's|"start_url": "/call"|"start_url": "./"|g' \
+            -e 's|"scope": "/"|"scope": "./"|g' \
+            -e 's|"/icon-192.png"|"./icon-192.png"|g' \
+            -e 's|"/icon-512.png"|"./icon-512.png"|g' \
+            -e 's|"/icon.svg"|"./icon.svg"|g' \
+            _site/manifest.json
+          sed -i \
+            -e "s|'/manifest.json'|'./manifest.json'|g" \
+            -e "s|'/icon-192.png'|'./icon-192.png'|g" \
+            -e "s|'/icon-512.png'|'./icon-512.png'|g" \
+            -e "s|'/apple-touch-icon.png'|'./apple-touch-icon.png'|g" \
+            -e "s|'/icon.svg'|'./icon.svg'|g" \
+            _site/sw.js
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
